@@ -1,0 +1,27 @@
+{
+	admin off
+	servers {
+		protocols h1 h2
+	}
+	persist_config off
+	auto_https disable_redirects
+	https_port 8443
+	default_sni 82.22.129.102
+}
+
+http://82.22.129.102:8080 {
+	redir https://82.22.129.102{uri} permanent
+}
+
+https://82.22.129.102 {
+	tls {
+		issuer acme {
+			dir https://acme-v02.api.letsencrypt.org/directory
+			profile shortlived
+			disable_http_challenge
+		}
+	}
+	root * /srv
+	encode zstd gzip
+	file_server
+}

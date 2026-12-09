@@ -1,0 +1,41 @@
+FORECASTING THE MEETING OF TWO CARGO VEHICLES
+12-minute talk • 8 minutes for questions
+Suggested handoffs for three speakers. For two speakers, hand over at slide 6.
+
+SPEAKER 1 — THE QUESTION AND THE ESTIMATOR (0:00–4:00)
+
+1  |  0:00–0:45  |  The last fix
+Two trucks left at 06:00. Imagine being the dispatcher at 06:03:20. Both tracks are on your screen and the fixes stop. Where will the trucks be in another 50 seconds? If their routes cross, how precisely can you give a rendezvous time? The diagram is schematic. The next slide shows the measured tracks.
+
+2  |  0:45–2:10  |  Read the tracks from the outside in
+Follow A from the left and B from the right. Each dot is a one-second fix. Trace the solid line to where the dots stop. Both dashed extensions cover the same unobserved 50 seconds. Call attention to the much finer vertical scale and the visibly smaller radar scatter in that direction. There are four files, 200 rows apiece. We compare independent reconstructions using one instrument per filter.
+
+3  |  2:10–4:00  |  How the forecast works
+Each second, advance position using the current velocity, then correct the state using the next fix. We initialize each track at its first measured position, with zero initial velocity and a broad prior. GPS observes position directly. For radar, bearing is measured from positive y toward x, which puts sine in the x formula. Converting the measurement also rotates its noise covariance. We retain the off-diagonal term and recompute it at each fix. Once the measurements stop, we continue prediction alone. The Python notebook uses the same motion and process-noise model for both sensors.
+Handoff: “We can now freeze the clock at the requested instant.”
+
+SPEAKER 2 — THE ENCOUNTER (4:00–8:00)
+
+4  |  4:00–5:00  |  Freeze at 06:04:10
+Use the radar row. A is at x = 3,499 m, B at 3,508 m. Both are near y = 993 m. That leaves a little over nine metres between their predicted centres. GPS gives a six-metre gap at this instant. Neither distance tells us the minimum over the whole pass.
+
+5  |  5:00–6:30  |  Follow the curves to their minima
+The dotted vertical line marks +50 s. Move along the radar curve to the bottom, roughly half a second later. We find that instant by minimizing squared relative separation using the filtered relative position and velocity. Timing uncertainty comes from sampling their relative state and adding fresh acceleration noise during each simulation. We search between whole seconds so we can resolve a pass that falls between ticks. Give the radar time and interval aloud.
+
+6  |  6:30–8:00  |  Set a meeting radius
+Ask the audience to imagine a dispatcher choosing a 10 m tolerance. In 30,000 simulated radar paths, about four in ten meet it at the scheduled instant. Almost nine in ten meet it somewhere in the 100-second window. A near-zero miss between the two mean paths can coexist with a four-metre median miss across plausible paths. Physical contact requires information about vehicle size and orientation.
+Handoff: “How much confidence should we put in the radar model?”
+
+SPEAKER 3 — EVIDENCE AND DECISION (8:00–12:00)
+
+7  |  8:00–9:15  |  Read uncertainty in two dimensions
+The curves show the x variance over all 50 forecast steps. The endpoint numbers combine both position variances into one RMS distance. Radar reduces that model error by about 4.3 m for A and 4.1 m for B. Near the encounter, the radar line of sight is mostly aligned with x. Bearing gives a precise cross-range measurement, so y benefits particularly strongly.
+
+8  |  9:15–10:35  |  Check against withheld fixes
+There are no measurements after second 200. We instead roll back to every cutoff from second 50 through second 150 and compare a 50-second forecast with a later fix. Every method sees the same target for scoring. Radar has the smaller discrepancy on both trucks. The EKF uses native polar observations and gives almost the same answer. We ran both radar filters on the same inputs. The targets contain radar noise, and the 101 forecast windows overlap.
+
+9  |  10:35–11:25  |  Give the dispatch report
+Read the clock time and location, then attach the 95% timing interval and the 10 m criterion. The simple radar filter performs well for this recording. A turn, braking episode or common sensor bias would change the interpretation. Report the threshold and time window whenever you report a probability.
+
+10  |  11:25–12:00  |  Hand the observatory to the audience
+Invite the audience to scan, or click the URL from the PDF. In the observatory, compare the two tracks at cutoff, then change the radius in the encounter explorer. Leave the QR visible for the eight-minute discussion.

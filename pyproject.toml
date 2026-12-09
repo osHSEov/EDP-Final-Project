@@ -1,0 +1,18 @@
+[project]
+name = "final-project"
+version = "0.1.0"
+description = "Forecasting a two-vehicle encounter from GPS and radar measurements"
+requires-python = ">=3.12"
+dependencies = [
+    "ipython>=9",
+    "matplotlib~=3.11.2",
+    "numpy~=2.5.3",
+    "pandas~=3.0.6",
+    "scipy~=1.18.1",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.7",
+]
