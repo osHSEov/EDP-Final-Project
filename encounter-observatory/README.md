@@ -2,6 +2,16 @@
 
 The public site is available at [https://82.22.129.102/](https://82.22.129.102/). All plots run in the browser. The static files in `dist/` include the measured and filtered tracks, covariance matrices, and summaries of the notebook’s encounter simulations.
 
+## Present offline
+
+Double-click [Encounter Observatory Offline.html](<Encounter Observatory Offline.html>) to open it in a browser. The single file contains the plots, playback controls, styles, and measurement data. It works without internet access or a local server and can be copied to another computer by itself.
+
+After changing anything in `dist/`, rebuild the offline copy from the final-project directory.
+
+```sh
+python3 encounter-observatory/export_offline.py
+```
+
 ## Reproduce the plots
 
 From the final-project directory, rebuild the data and serve the static files with the project environment.

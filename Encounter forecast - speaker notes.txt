@@ -1,41 +1,60 @@
 FORECASTING THE MEETING OF TWO CARGO VEHICLES
 12-minute talk • 8 minutes for questions
-Suggested handoffs for three speakers. For two speakers, hand over at slide 6.
+Suggested handoffs for three speakers. For two speakers, hand over at slide 9.
 
 SPEAKER 1 — THE QUESTION AND THE ESTIMATOR (0:00–4:00)
 
 1  |  0:00–0:45  |  The last fix
-Two trucks left at 06:00. Imagine being the dispatcher at 06:03:20. Both tracks are on your screen and the fixes stop. Where will the trucks be in another 50 seconds? If their routes cross, how precisely can you give a rendezvous time? The diagram is schematic. The next slide shows the measured tracks.
+Two trucks left at 06:00. Imagine being the dispatcher at 06:03:20. Both tracks are on your screen and the fixes stop. Where will the trucks be in another 50 seconds? If their routes cross, how precisely can you give a rendezvous time? We have 200 one-second fixes per vehicle and sensor. Both filters use the same motion model to forecast beyond the last fix.
 
-2  |  0:45–2:10  |  Read the tracks from the outside in
-Follow A from the left and B from the right. Each dot is a one-second fix. Trace the solid line to where the dots stop. Both dashed extensions cover the same unobserved 50 seconds. Call attention to the much finer vertical scale and the visibly smaller radar scatter in that direction. There are four files, 200 rows apiece. We compare independent reconstructions using one instrument per filter.
+2  |  0:45–1:20  |  Motion model
+Over one second, acceleration contributes half of aT² to position and aT to velocity. Its mean is zero, so the mean forecast moves at constant velocity. A fresh acceleration each second adds uncertainty.
 
-3  |  2:10–4:00  |  How the forecast works
-Each second, advance position using the current velocity, then correct the state using the next fix. We initialize each track at its first measured position, with zero initial velocity and a broad prior. GPS observes position directly. For radar, bearing is measured from positive y toward x, which puts sine in the x formula. Converting the measurement also rotates its noise covariance. We retain the off-diagonal term and recompute it at each fix. Once the measurements stop, we continue prediction alone. The Python notebook uses the same motion and process-noise model for both sensors.
+3  |  1:20–2:05  |  State-space model and noise variances
+F advances the state, G maps the two accelerations to the state, and H selects x and y. Q describes the resulting process noise. We start at the first fix with zero velocity and a broad covariance. Point out that the sensor values are variances, which are squared standard deviations.
+
+4  |  2:05–3:05  |  Kalman filter
+Read the two sensor branches feeding the correction. GPS supplies Cartesian coordinates. Radar supplies range and bearing. Bearing is measured from positive y toward x, so x uses sine. We evaluate the radar Jacobian at each fix and keep the off-diagonal covariance. The gain weighs the measurement residual using the predicted and measurement covariances. Once the fixes stop, only the prediction step repeats.
+
+5  |  3:05–4:00  |  Compare the GPS and radar tracks
+Follow A from the left and B from the right. Each dot is a one-second fix. The solid line shows the filtered track and the dashed line shows the 50-second forecast. Call attention to the expanded vertical scale and the visibly smaller radar scatter in that direction. Each reconstruction uses only the fixes from its own instrument.
 Handoff: “We can now freeze the clock at the requested instant.”
 
 SPEAKER 2 — THE ENCOUNTER (4:00–8:00)
 
-4  |  4:00–5:00  |  Freeze at 06:04:10
+6  |  4:00–4:45  |  Freeze at 06:04:10
 Use the radar row. A is at x = 3,499 m, B at 3,508 m. Both are near y = 993 m. That leaves a little over nine metres between their predicted centres. GPS gives a six-metre gap at this instant. Neither distance tells us the minimum over the whole pass.
 
-5  |  5:00–6:30  |  Follow the curves to their minima
-The dotted vertical line marks +50 s. Move along the radar curve to the bottom, roughly half a second later. We find that instant by minimizing squared relative separation using the filtered relative position and velocity. Timing uncertainty comes from sampling their relative state and adding fresh acceleration noise during each simulation. We search between whole seconds so we can resolve a pass that falls between ticks. Give the radar time and interval aloud.
+7  |  4:45–5:40  |  From two tracks to a closest pass
+Subtract the two filtered positions and velocities at cutoff. The minimum of squared relative separation gives the closest pass of the mean paths. For uncertainty, sample the relative state and add fresh acceleration noise at each step. Interpolate between whole seconds and use the 2.5th and 97.5th percentiles of the simulated closest times for the central 95% interval.
 
-6  |  6:30–8:00  |  Set a meeting radius
+8  |  5:40–6:45  |  Follow the curves to their minima
+The dotted vertical line marks +50 s. Move along the radar curve to the bottom, roughly half a second later. Give the radar time and interval aloud.
+
+9  |  6:45–8:00  |  Set a meeting radius
 Ask the audience to imagine a dispatcher choosing a 10 m tolerance. In 30,000 simulated radar paths, about four in ten meet it at the scheduled instant. Almost nine in ten meet it somewhere in the 100-second window. A near-zero miss between the two mean paths can coexist with a four-metre median miss across plausible paths. Physical contact requires information about vehicle size and orientation.
 Handoff: “How much confidence should we put in the radar model?”
 
 SPEAKER 3 — EVIDENCE AND DECISION (8:00–12:00)
 
-7  |  8:00–9:15  |  Read uncertainty in two dimensions
+10  |  8:00–8:45  |  How we calculate forecast error
+The covariance formula carries forward the uncertainty at second 200 and adds the contribution of each later acceleration. The two position variances give coordinate standard deviations and 2D model RMS. The historical score uses the forecast discrepancy against a later radar fix.
+
+11  |  8:45–9:25  |  Read uncertainty in two dimensions
 The curves show the x variance over all 50 forecast steps. The endpoint numbers combine both position variances into one RMS distance. Radar reduces that model error by about 4.3 m for A and 4.1 m for B. Near the encounter, the radar line of sight is mostly aligned with x. Bearing gives a precise cross-range measurement, so y benefits particularly strongly.
 
-8  |  9:15–10:35  |  Check against withheld fixes
-There are no measurements after second 200. We instead roll back to every cutoff from second 50 through second 150 and compare a 50-second forecast with a later fix. Every method sees the same target for scoring. Radar has the smaller discrepancy on both trucks. The EKF uses native polar observations and gives almost the same answer. We ran both radar filters on the same inputs. The targets contain radar noise, and the 101 forecast windows overlap.
+12  |  9:25–10:10  |  Check against withheld fixes
+There are no measurements after second 200. We instead roll back to every cutoff from second 50 through second 150 and compare a 50-second forecast with a later fix. Every method sees the same target for scoring. Both radar-only filters score better than GPS on both trucks. The targets contain radar noise, and the 101 forecast windows overlap.
 
-9  |  10:35–11:25  |  Give the dispatch report
-Read the clock time and location, then attach the 95% timing interval and the 10 m criterion. The simple radar filter performs well for this recording. A turn, braking episode or common sensor bias would change the interpretation. Report the threshold and time window whenever you report a probability.
+13  |  10:10–11:15  |  Compare with Project 4
+Project 4 combines Cartesian GPS and native radar range and bearing in one EKF. We ran their code on our four measurement files, using the same 101 cutoffs and same later radar fixes as on slide 12. Fusion has the lowest discrepancy, 21.73 m for A and 24.50 m for B, and the lowest model RMS. Disabling GPS updates while retaining the EKF's first GPS fix and initialization raises the held-out RMS by 0.63 m for A and 0.81 m for B. The converted KF and the EKF without GPS updates score nearly the same. The small bearing noise limits the effect of the polar-to-Cartesian approximation in this recording.
 
-10  |  11:25–12:00  |  Hand the observatory to the audience
-Invite the audience to scan, or click the URL from the PDF. In the observatory, compare the two tracks at cutoff, then change the radius in the encounter explorer. Leave the QR visible for the eight-minute discussion.
+If asked about the report, first distinguish the published results from the common-data rerun. The Project 4 report lists a lead of +50.307 s, a nominal gap of 0.120 m and a first-order timing standard deviation of 0.460 s. Their original data archive was unavailable for this comparison. On our files, their code gives +50.380 s, a 0.576 m gap and a 0.460 s timing standard deviation. Our converted radar KF gives +50.456 s and a 0.293 m gap. A shorter nominal gap does not establish higher accuracy. The actual positions and time at closest approach have no independent reference.
+
+14  |  11:15–12:00  |  Give the dispatch report
+Read the clock time and location from our radar forecast, then attach its 95% timing interval and the 10 m criterion. The joint EKF gave the lowest historical discrepancy when both sensors were available. With radar alone, the converted filter scored about the same as the polar EKF. A turn, braking episode or common sensor bias would change the interpretation.
+
+DISCUSSION (12:00–20:00)
+
+15  |  12:00–20:00  |  Hand the observatory to the audience
+Invite the audience to scan, or click the URL from the PDF. If the site is unavailable, open “Encounter Observatory Offline.html” from the encounter-observatory folder in a browser. In either version, compare the two tracks at cutoff, then change the radius in the encounter explorer.

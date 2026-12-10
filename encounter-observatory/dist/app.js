@@ -322,6 +322,13 @@ function setup(){
   new ResizeObserver(drawHeat).observe($('heat'));
   $('load').hidden=true;
 }
-fetch('mission.json').then(r=>{if(!r.ok)throw Error(r.statusText);return r.json();}).then(d=>{
+async function loadMission(){
+  const embedded=$('mission-data');
+  if(embedded)return JSON.parse(embedded.textContent);
+  const response=await fetch('mission.json');
+  if(!response.ok)throw Error(response.statusText);
+  return response.json();
+}
+loadMission().then(d=>{
   data=d;setup();
 }).catch(e=>{$('load').textContent='Unable to load the mission data. Reload the page to try again.';console.error(e);});

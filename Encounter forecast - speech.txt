@@ -1,0 +1,148 @@
+FORECASTING THE MEETING OF TWO CARGO VEHICLES
+12-minute presentation · 8-minute Q&A
+
+Read the paragraphs aloud. Bracketed cues are for the presenter. The three blocks can be read by one person or split at 4:00 and 8:00.
+
+
+THE QUESTION AND THE ESTIMATOR · 0:00–4:00
+
+SLIDE 1 · 0:00–0:45 · The last fix
+
+[Point to the last fix, then to the dashed extension.]
+
+Imagine you’re dispatching two cargo vehicles. They left at six and are moving towards each other. At 06:03:20, the last measurements come in. Where will they be fifty seconds later? When will they come closest, and how certain is that time?
+
+Dispatch needs a time window and a distance tolerance. We have two hundred one-second measurements per vehicle from each sensor. Our job is to turn those four files into a forecast with uncertainty.
+
+SLIDE 2 · 0:45–1:20 · Motion model
+
+We describe each vehicle by position and velocity along two axes. Over one step, velocity carries the vehicle forward. Acceleration adds half of a times T squared to position and a times T to velocity.
+
+We draw an independent acceleration each second for each axis and vehicle. Its mean is zero and its standard deviation is 0.01 metres per second squared. The mean forecast moves at constant velocity.
+
+SLIDE 3 · 1:20–2:05 · State-space model and noise
+
+[Point to F, G and H in turn.]
+
+F advances the state. G maps acceleration to position and velocity and gives us the process covariance Q. H extracts the position coordinates. We start at the first fix with zero velocity and a broad covariance so later measurements can establish the motion.
+
+GPS directly measures x and y, with thirty metres of standard deviation per coordinate. Radar measures range and bearing, with standard deviations of twenty metres and one milliradian. The covariance matrices show the corresponding variances.
+
+SLIDE 4 · 2:05–3:05 · Predict and correct
+
+[Follow the predict arrow, then point to the two sensor branches.]
+
+The Kalman filter predicts the state and covariance. At each fix, it compares the measurement with the predicted position. The Kalman gain weights that difference using both forecast and sensor uncertainty. Since position and velocity errors are linked in the covariance, a position fix also helps estimate velocity.
+
+For radar, bearing is measured from positive y, so x uses range times sine and y uses range times cosine. We use the conversion Jacobian at each radar fix to account for the changing geometry and keep the correlation between the converted coordinates.
+
+In our Jupyter notebook, NumPy solves for the gain and we use the Joseph covariance update. After second two hundred, we repeat just the prediction for fifty steps.
+
+SLIDE 5 · 3:05–4:00 · Compare the tracks
+
+[Point to the dots, solid curves and dashed extensions in both panels.]
+
+Here each dot is a measurement, each solid curve is a filtered track, and each dashed segment is the fifty-second forecast. Vehicle A approaches from the left and vehicle B from the right. On both panels the y axis is expanded, which makes the sideways scatter easier to compare. You can see a tighter band of radar fixes in that direction.
+
+The motion model is the same in both panels, and each filter uses only its own sensor. We can now freeze the clock at the time dispatch asked about.
+
+
+THE ENCOUNTER · 4:00–8:00
+
+SLIDE 6 · 4:00–4:45 · The fifty-second forecast
+
+[Point to the radar row, then the gap column.]
+
+At 06:04:10, the radar forecast puts A near x equals 3,499 metres and B near 3,508. Both are close to y equals 993 metres. Their predicted centres are 9.14 metres apart. GPS puts the centres 6.08 metres apart at the same instant.
+
+There’s a subtle point here. The radar forecast still puts A to the left of B, and the two are closing. To answer when they meet, we need to look at how the separation changes around this time.
+
+SLIDE 7 · 4:45–5:40 · How we find the closest pass
+
+We subtract B’s position and velocity from A’s at the last fix. That gives a relative position, r, and a relative velocity, u. For the mean forecast, the relative position after time t is r plus t times u. Minimizing its squared length gives the time of closest approach. We use that time to compute the gap and the midpoint.
+
+To quantify uncertainty, we draw thirty thousand relative states per sensor using the filtered means and covariances. We simulate each one for the next hundred seconds, adding fresh acceleration noise. We interpolate between seconds when looking for the minimum. The middle ninety-five percent of the simulated times gives our timing interval.
+
+SLIDE 8 · 5:40–6:45 · Read the closest-approach curves
+
+[Trace the line at +50 s down to the radar curve, then follow the curve to its minimum.]
+
+The dotted line marks the scheduled instant. Follow the radar curve a little to the right and the gap between the mean paths drops from just over nine metres to about thirty centimetres. The minimum is around 06:04:10.5, near x equals 3,504 metres and y equals 993 metres.
+
+Our central ninety-five percent radar timing interval runs from 06:04:09.5 to 06:04:11.4. GPS puts its minimum slightly earlier, at 06:04:09.9, with a mean-path gap of about six metres. Both forecasts put the pass close to the scheduled time. The interval is how we communicate the uncertainty around the radar estimate.
+
+SLIDE 9 · 6:45–8:00 · What counts as a meeting?
+
+[Point to 39.6%, then to 89.9%. Pause between them.]
+
+Suppose dispatch calls it a meeting whenever the vehicle centres get within ten metres. Then there are two questions. What are the chances they are already within ten metres at the scheduled instant? In the radar simulations, that happens about forty percent of the time. What are the chances they get within ten metres at some point in the hundred seconds after the last fix? That happens about ninety percent of the time.
+
+The difference comes from allowing passes a little earlier or later than the scheduled instant. There’s also uncertainty in the gap itself. The thirty-centimetre figure comes from following the two mean paths. Across individual simulated paths, the median minimum gap is about four metres.
+
+These are probabilities of proximity under our model. To estimate physical contact, we would also need the vehicles’ dimensions and orientation. How do we check whether the radar forecast deserves our confidence?
+
+
+EVIDENCE AND DECISION · 8:00–12:00
+
+SLIDE 10 · 8:00–8:45 · Two ways to measure forecast error
+
+[Point to both terms of the covariance formula, then to the held-out score.]
+
+The forecast covariance carries forward uncertainty in the final filtered position and velocity. It also adds the uncertainty from every future acceleration. We add the two position variances and take the square root to get the model’s two-dimensional RMS position error.
+
+We also report a score based on earlier observations. We advance the state by fifty seconds and measure the distance to a later fix. Then we square those distances, average them across the historical cutoffs, and take the square root. The two measures answer different questions about uncertainty and performance.
+
+SLIDE 11 · 8:45–9:25 · Why radar gives a tighter forecast
+
+The lines show x variance growing after the last fix. The numbers on the right combine x and y. At fifty seconds, GPS gives 12.4 metres of model RMS for either vehicle. Radar brings that down to 8.1 for A and 8.3 for B.
+
+Most of the gain is in y. Near the encounter, the radar’s line of sight points mostly along x. The precise bearing gives a stronger constraint across that line, so it helps especially with y.
+
+SLIDE 12 · 9:25–10:10 · Check against withheld fixes
+
+The recording ends at second two hundred, so we replay it from one hundred and one earlier cutoffs. Both filters are scored against the same later radar fixes. Our converted-radar filter comes in at about 22 and 25 metres for A and B, compared with 24 and 31 metres for GPS. The radar-only polar EKF scores very close to the converted filter.
+
+The later fixes have measurement noise, and the forecast windows overlap. These scores give us a comparison for this recording, with uncertainty about how the methods would rank on other runs.
+
+SLIDE 13 · 10:10–11:15 · Compare with Project 4
+
+[Point to the right-hand column, then to the row with GPS updates disabled.]
+
+Project 4 uses an extended Kalman filter that combines GPS coordinates with radar range and bearing. We reran their code on our four files and used the same historical cutoffs and reference fixes. Their joint filter scored best on both vehicles, with about 21.7 metres for A and 24.5 metres for B.
+
+To see what drove the improvement, we disabled the GPS corrections while keeping their initialization and radar update. The held-out error went up by about 0.6 metres for A and 0.8 for B, leaving scores close to our converted-radar filter. With bearing noise of only one milliradian, the Cartesian conversion is nearly linear over the range of measurement uncertainty. The extra GPS measurements explain most of the gain on this run.
+
+SLIDE 14 · 11:15–12:00 · The dispatch report
+
+I’d tell dispatch to expect the closest pass around 06:04:10.5, near coordinates 3,504 and 993 metres. I’d give the timing window and say the chance of getting within ten metres during the pass is about ninety percent under the radar model. Braking, turning or shared sensor bias could change that forecast.
+
+On this recording, the converted Kalman filter is a practical choice with radar alone. If both sensors are available, the joint EKF had the lowest historical error. The observatory lets you see how the timing, distance and tolerance relate.
+
+[Go to slide 15 at 12:00.]
+
+
+Q&A AND OBSERVATORY DEMO · 12:00–20:00
+
+SLIDE 15 · Optional demo while taking questions
+
+“Let me show how the forecast changes when we change the question.”
+
+[Open the observatory in a browser. If the site is unavailable, open “Encounter Observatory Offline.html” from the encounter-observatory folder.]
+
+[With Radar selected, click “200 s · last fix,” then “+50 s.” Click “Inspect closest approach” and change “Meeting radius” from 10 to 5 metres. If asked about validation, scroll to Evaluation and select “Held-out RMS.”]
+
+“At the last fix, the filter has used all the data. At plus fifty seconds, the curves show prediction alone. Here in the encounter lens, the ellipse shows relative-position uncertainty at the selected instant and the ring is our distance tolerance. Reducing the radius from ten to five metres takes the probability of getting this close at some point in the window from about ninety to fifty-nine percent.”
+
+QUICK ANSWERS IF ASKED
+
+• Why does the radar use sine for x? Bearing is measured from positive y toward x. At zero bearing the target lies on positive y, so x is zero and y equals the range.
+
+• Does a gap of thirty centimetres predict a collision? It is the separation of the mean paths at their closest point. The simulated minimum gap has a radar median of 4.09 metres and a central 95% range of 0.19 to 13.54 metres. Contact also depends on the vehicles’ shapes and orientation.
+
+• Why is the held-out score larger than the model RMS? The model RMS comes from the filter’s covariance at the last forecast. The historical score covers 101 earlier forecasts, and its reference fix also has sensor noise.
+
+• Why use a linear filter if there is an EKF? With radar alone, converting each measurement and carrying its full covariance gives nearly the same held-out error as the polar EKF here. The EKF is useful when fusing GPS and radar because it can work directly with the native measurements.
+
+• What if a vehicle brakes or turns? The forecast assumes zero-mean acceleration with small random deviations and independent errors. A sustained manoeuvre or a shared sensor bias can move the actual paths outside the forecast. New observations would let us update it.
+
+• Why does the Project 4 report say +50.307 seconds? That is their published nominal lead. Their original measurement archive was unavailable. On our files, their code gives +50.380 seconds and our converted-radar filter gives +50.456 seconds. The slide uses the common-data rerun throughout.
