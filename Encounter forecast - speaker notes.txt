@@ -41,7 +41,7 @@ SPEAKER 3 — EVIDENCE AND DECISION (8:00–12:00)
 The covariance formula carries forward the uncertainty at second 200 and adds the contribution of each later acceleration. The two position variances give coordinate standard deviations and 2D model RMS. The historical score uses the forecast discrepancy against a later radar fix.
 
 11  |  8:45–9:25  |  Read uncertainty in two dimensions
-The curves show the x variance over all 50 forecast steps. The endpoint numbers combine both position variances into one RMS distance. Radar reduces that model error by about 4.3 m for A and 4.1 m for B. Near the encounter, the radar line of sight is mostly aligned with x. Bearing gives a precise cross-range measurement, so y benefits particularly strongly.
+Point to the left chart. It plots P₁₁, the first diagonal entry of the forecast covariance, for every lead from 1 to 50 seconds. The endpoint numbers on the right combine both position variances into one RMS distance. Radar reduces that model error by about 4.3 m for A and 4.1 m for B. Near the encounter, the radar line of sight is mostly aligned with x. Bearing gives a precise cross-range measurement, so y benefits particularly strongly.
 
 12  |  9:25–10:10  |  Check against withheld fixes
 There are no measurements after second 200. We instead roll back to every cutoff from second 50 through second 150 and compare a 50-second forecast with a later fix. Every method sees the same target for scoring. Both radar-only filters score better than GPS on both trucks. The targets contain radar noise, and the 101 forecast windows overlap.
@@ -58,3 +58,9 @@ DISCUSSION (12:00–20:00)
 
 15  |  12:00–20:00  |  Hand the observatory to the audience
 Invite the audience to scan, or click the URL from the PDF. If the site is unavailable, open “Encounter Observatory Offline.html” from the encounter-observatory folder in a browser. In either version, compare the two tracks at cutoff, then change the radius in the encounter explorer.
+
+16  |  Closing  |  Thank you for your attention
+Show after the observatory handoff and invite questions.
+
+17  |  Q&A backup  |  Coordinate errors during tracking and forecasting
+Use the appendix if asked about separate x and y errors. The curves are standard deviations in metres. The shaded segment begins at the final fix at second 200 and extends through the 50-second forecast.

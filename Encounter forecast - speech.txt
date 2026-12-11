@@ -133,6 +133,8 @@ SLIDE 15 · Optional demo while taking questions
 
 “At the last fix, the filter has used all the data. At plus fifty seconds, the curves show prediction alone. Here in the encounter lens, the ellipse shows relative-position uncertainty at the selected instant and the ring is our distance tolerance. Reducing the radius from ten to five metres takes the probability of getting this close at some point in the window from about ninety to fifty-nine percent.”
 
+[Return to slide 16, “Thank you for your attention.” If asked how uncertainty changes during tracking and forecasting, show the separate x and y curves on slide 17.]
+
 QUICK ANSWERS IF ASKED
 
 • Why does the radar use sine for x? Bearing is measured from positive y toward x. At zero bearing the target lies on positive y, so x is zero and y equals the range.
